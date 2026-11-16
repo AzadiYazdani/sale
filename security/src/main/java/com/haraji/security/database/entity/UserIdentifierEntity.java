@@ -17,7 +17,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true, builderMethodName = "newInstance")
-public class UserIdentifierEntity extends BaseEntity<Long> {
+public class UserIdentifierEntity extends BaseEntity{
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")

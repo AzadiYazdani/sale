@@ -5,7 +5,6 @@ import com.haraji.security.constant.RoleType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Formula;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +18,7 @@ import com.haraji.baseinfo.database.entity.BaseEntity;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder(toBuilder = true, builderMethodName = "newInstance")
-public class UserEntity extends BaseEntity<Long> implements Serializable {
+public class UserEntity extends BaseEntity implements Serializable {
 
     @Column(nullable = false)
     private String passwordHash;

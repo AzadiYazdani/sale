@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
 )
 @Getter
 @Setter
-public class OtpEntity extends BaseEntity<Long> {
+public class OtpEntity extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "identifier_id", nullable = false)
