@@ -1,6 +1,8 @@
+
 package com.haraji.security.database.entity;
 
 import com.haraji.baseinfo.database.entity.BaseEntity;
+import com.haraji.user.constant.IdentifierType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,7 +28,7 @@ public class RefreshTokenEntity extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private UserEntity user;
+    private com.haraji.user.database.entity.UserEntity user;
 
     @Column(nullable = false, unique = true, length = 36)
     private String token;
@@ -43,4 +45,11 @@ public class RefreshTokenEntity extends BaseEntity {
     private String ipAddress;
 
     private String userAgent;
+
+    @Column(name = "login_identifier")
+    private String loginIdentifier;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "login_identifier_type", length = 20)
+    private IdentifierType loginIdentifierType;
 }

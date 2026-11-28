@@ -3,7 +3,7 @@ package com.haraji.security.service.otp;
 import com.haraji.security.config.OtpProperties;
 import com.haraji.security.constant.OtpPurpose;
 import com.haraji.security.database.entity.OtpEntity;
-import com.haraji.security.database.entity.UserIdentifierEntity;
+import com.haraji.user.database.entity.UserIdentifierEntity;
 import com.haraji.security.database.repository.OtpRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

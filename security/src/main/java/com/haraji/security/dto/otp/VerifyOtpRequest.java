@@ -1,6 +1,6 @@
 package com.haraji.security.dto.otp;
 
-import com.haraji.security.constant.IdentifierType;
+import com.haraji.user.constant.IdentifierType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.Getter;

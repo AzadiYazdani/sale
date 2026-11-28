@@ -31,7 +31,7 @@ public class OtpEntity extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "identifier_id", nullable = false)
-    private UserIdentifierEntity identifier;
+    private com.haraji.user.database.entity.UserIdentifierEntity identifier;
 
     @Column(nullable = false, length = 10)
     private String code;

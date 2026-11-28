@@ -14,8 +14,10 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(
@@ -62,6 +64,15 @@ public class BusinessEntity extends BaseEntity {
     @Builder.Default
     private List<BusinessLicenseEntity> licenses = new ArrayList<>();
 
+    @Column(name = "reviewed_by_user_id")
+    private Long reviewedByUserId;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
+
+    @Column(name = "rejection_reason", length = 1000)
+    private String rejectionReason;
+
     /*
      * اطلاعات مکانی کسب‌وکارهای SINGLE
      * برای ONLINE و MULTI این فیلدها می‌توانند null باشند.
@@ -79,7 +90,6 @@ public class BusinessEntity extends BaseEntity {
 
     /*
      * اطلاعات تماس عمومی کسب‌وکار
-     * برای هر سه نوع کسب‌وکار قابل استفاده است.
      */
 
     @Column(length = 30)
@@ -145,8 +155,7 @@ public class BusinessEntity extends BaseEntity {
             }
     )
     @Builder.Default
-    private List<BusinessSocialLinkEntity> socialLinks =
-            new ArrayList<>();
+    private List<BusinessSocialLinkEntity> socialLinks = new ArrayList<>();
 
     @OneToMany(
             mappedBy = "business",
@@ -171,10 +180,22 @@ public class BusinessEntity extends BaseEntity {
     )
     private List<BusinessWorkingHourEntity> workingHours = new ArrayList<>();
 
-
     public void addLicense(BusinessLicenseEntity license) {
         if (license == null || licenses.contains(license)) {
             return;
+        }
+
+        if (license.getBusiness() != null
+                && !Objects.equals(license.getBusiness().getId(), getId())) {
+            throw new IllegalArgumentException(
+                    "License already belongs to another business"
+            );
+        }
+
+        if (license.getBranch() != null) {
+            throw new IllegalArgumentException(
+                    "License already belongs to a branch"
+            );
         }
 
         licenses.add(license);
@@ -185,6 +206,13 @@ public class BusinessEntity extends BaseEntity {
     public void addBranch(BusinessBranchEntity branch) {
         if (branch == null || branches.contains(branch)) {
             return;
+        }
+
+        if (branch.getBusiness() != null
+                && !Objects.equals(branch.getBusiness().getId(), getId())) {
+            throw new IllegalArgumentException(
+                    "Branch already belongs to another business"
+            );
         }
 
         branches.add(branch);
@@ -204,6 +232,19 @@ public class BusinessEntity extends BaseEntity {
             return;
         }
 
+        if (image.getBranch() != null) {
+            throw new IllegalArgumentException(
+                    "Image already belongs to a branch"
+            );
+        }
+
+        if (image.getBusiness() != null
+                && !Objects.equals(image.getBusiness().getId(), getId())) {
+            throw new IllegalArgumentException(
+                    "Image already belongs to another business"
+            );
+        }
+
         images.add(image);
         image.setBusiness(this);
         image.setBranch(null);
@@ -212,6 +253,13 @@ public class BusinessEntity extends BaseEntity {
     public void addSocialLink(BusinessSocialLinkEntity socialLink) {
         if (socialLink == null || socialLinks.contains(socialLink)) {
             return;
+        }
+
+        if (socialLink.getBusiness() != null
+                && !Objects.equals(socialLink.getBusiness().getId(), getId())) {
+            throw new IllegalArgumentException(
+                    "Social link already belongs to another business"
+            );
         }
 
         socialLinks.add(socialLink);
@@ -223,6 +271,13 @@ public class BusinessEntity extends BaseEntity {
             return;
         }
 
+        if (member.getBusiness() != null
+                && !Objects.equals(member.getBusiness().getId(), getId())) {
+            throw new IllegalArgumentException(
+                    "Member already belongs to another business"
+            );
+        }
+
         members.add(member);
         member.setBusiness(this);
     }
@@ -230,6 +285,19 @@ public class BusinessEntity extends BaseEntity {
     public void addWorkingHour(BusinessWorkingHourEntity workingHour) {
         if (workingHour == null || workingHours.contains(workingHour)) {
             return;
+        }
+
+        if (workingHour.getBranch() != null) {
+            throw new IllegalArgumentException(
+                    "Working hour already belongs to a branch"
+            );
+        }
+
+        if (workingHour.getBusiness() != null
+                && !Objects.equals(workingHour.getBusiness().getId(), getId())) {
+            throw new IllegalArgumentException(
+                    "Working hour already belongs to another business"
+            );
         }
 
         workingHours.add(workingHour);

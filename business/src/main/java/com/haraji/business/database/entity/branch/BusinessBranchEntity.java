@@ -14,6 +14,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(
@@ -143,6 +144,19 @@ public class BusinessBranchEntity extends BaseEntity {
     public void addImage(BusinessImageEntity image) {
         if (image == null || images.contains(image)) {
             return;
+        }
+
+        if (image.getBusiness() != null) {
+            throw new IllegalArgumentException(
+                    "Image already belongs to a business"
+            );
+        }
+
+        if (image.getBranch() != null
+                && !Objects.equals(image.getBranch().getId(), getId())) {
+            throw new IllegalArgumentException(
+                    "Image already belongs to another branch"
+            );
         }
 
         images.add(image);

@@ -46,7 +46,7 @@ public class BusinessImageEntity extends BaseEntity {
     @Column(name = "content_type", length = 100)
     private String contentType;
 
-    @Column(name = "file_size")
+    @Column(name = "file_size", nullable = false)
     private Long fileSize;
 
     @Column(name = "alt_text", length = 300)
@@ -63,4 +63,43 @@ public class BusinessImageEntity extends BaseEntity {
     @Column(nullable = false)
     @Builder.Default
     private boolean active = true;
+
+    public void assignToBusiness(BusinessEntity business) {
+        if (business == null) {
+            throw new IllegalArgumentException("Business is required");
+        }
+
+        this.business = business;
+        this.branch = null;
+    }
+
+    public void assignToBranch(BusinessBranchEntity branch) {
+        if (branch == null) {
+            throw new IllegalArgumentException("Branch is required");
+        }
+
+        this.branch = branch;
+        this.business = null;
+    }
+
+    public void deactivate() {
+        this.active = false;
+        this.primary = false;
+    }
+
+    public void activate() {
+        this.active = true;
+    }
+
+    public void setAsPrimary() {
+        if (!this.active) {
+            throw new IllegalStateException("An inactive image cannot be set as primary");
+        }
+
+        this.primary = true;
+    }
+
+    public void removePrimary() {
+        this.primary = false;
+    }
 }

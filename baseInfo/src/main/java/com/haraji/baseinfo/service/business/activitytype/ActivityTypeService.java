@@ -16,7 +16,7 @@ import java.util.List;
 @Validated
 public interface ActivityTypeService {
 
-    ActivityTypeResponse getById(@Min(1) Long id);
+    ActivityTypeResponse getById(@NotNull @Min(1) Long id);
 
     Page<ActivityTypeResponse> getAllByPaging(@NotNull Pageable pageable);
 
@@ -26,7 +26,7 @@ public interface ActivityTypeService {
 
     ActivityTypeResponse create(@Valid @NotNull ActivityTypeRequest request);
 
-    ActivityTypeResponse update(@Min(1) Long id, @Valid @NotNull ActivityTypeRequest request);
+    ActivityTypeResponse update(@NotNull @Min(1) Long id, @Valid @NotNull ActivityTypeRequest request);
 
-    void delete(@Min(1) Long id);
+    void delete(@NotNull @Min(1) Long id);
 }

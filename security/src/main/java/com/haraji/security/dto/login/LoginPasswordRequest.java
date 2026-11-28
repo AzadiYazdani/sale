@@ -3,7 +3,7 @@ package com.haraji.security.dto.login;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
-import com.haraji.security.constant.IdentifierType;
+import com.haraji.user.constant.IdentifierType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

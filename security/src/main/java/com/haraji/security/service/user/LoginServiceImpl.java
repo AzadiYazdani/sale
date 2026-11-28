@@ -1,19 +1,20 @@
+
 package com.haraji.security.service.user;
 
+import com.haraji.security.config.JwtProperties;
 import com.haraji.security.config.OtpChannelProperties;
 import com.haraji.security.config.RegistrationProperties;
-import com.haraji.security.constant.IdentifierType;
+import com.haraji.user.constant.IdentifierType;
+import com.haraji.security.constant.OtpPurpose;
+import com.haraji.security.database.entity.RefreshTokenEntity;
+import com.haraji.user.database.entity.UserEntity;
+import com.haraji.user.database.entity.UserIdentifierEntity;
+import com.haraji.user.database.repository.UserIdentifierRepository;
 import com.haraji.security.dto.login.LoginPasswordRequest;
 import com.haraji.security.dto.otp.OtpRequest;
 import com.haraji.security.dto.otp.VerifyOtpRequest;
 import com.haraji.security.dto.token.RefreshTokenRequest;
 import com.haraji.security.dto.token.TokenResponse;
-import com.haraji.security.config.JwtProperties;
-import com.haraji.security.constant.OtpPurpose;
-import com.haraji.security.database.entity.RefreshTokenEntity;
-import com.haraji.security.database.entity.UserEntity;
-import com.haraji.security.database.entity.UserIdentifierEntity;
-import com.haraji.security.database.repository.UserIdentifierRepository;
 import com.haraji.security.exception.authentication.InvalidPasswordException;
 import com.haraji.security.exception.authentication.UserDisabledException;
 import com.haraji.security.exception.authentication.UserIdentifierNotVerifiedException;
@@ -44,18 +45,26 @@ public class LoginServiceImpl implements LoginService {
     private final OtpChannelProperties otpChannelProperties;
     private final RegistrationProperties registrationProperties;
 
-
     @Override
     public TokenResponse loginPassword(LoginPasswordRequest request) {
-        if (request.getIdentifierType() == null)
+        if (request.getIdentifierType() == null) {
             request.setIdentifierType(IdentifierType.USERNAME);
-        UserIdentifierEntity identifier = getIdentifier(request.getIdentifierType(), request.getIdentifier());
-        if (!passwordEncoder.matches(request.getPassword(), identifier.getUser().getPasswordHash())) {
+        }
+
+        UserIdentifierEntity identifier = getIdentifier(
+                request.getIdentifierType(),
+                request.getIdentifier()
+        );
+
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                identifier.getUser().getPasswordHash()
+        )) {
             throw new InvalidPasswordException();
         }
-        return createTokenResponse(identifier.getUser());
-    }
 
+        return createTokenResponse(identifier);
+    }
 
     @Override
     public void loginOtp(OtpRequest request) {
@@ -63,37 +72,60 @@ public class LoginServiceImpl implements LoginService {
                 request.getIdentifierType(),
                 request.getIdentifier()
         );
+
         validateOtpChannelEnabled(identifier.getType());
+
         otpService.generateOtp(identifier, OtpPurpose.LOGIN);
     }
 
     @Override
     public TokenResponse verifyLoginOtp(VerifyOtpRequest request) {
-        UserIdentifierEntity identifier = findIdentifier(request.getIdentifierType(), request.getIdentifier());
+        UserIdentifierEntity identifier = findIdentifier(
+                request.getIdentifierType(),
+                request.getIdentifier()
+        );
+
         UserEntity user = identifier.getUser();
 
         validateUserForLogin(identifier, user);
         validateOtpChannelEnabled(identifier.getType());
 
-        otpService.verifyOtp(identifier, OtpPurpose.LOGIN, request.getCode());
-        return createTokenResponse(user);
-    }
+        otpService.verifyOtp(
+                identifier,
+                OtpPurpose.LOGIN,
+                request.getCode()
+        );
 
+        return createTokenResponse(identifier);
+    }
 
     @Override
     @Transactional(noRollbackFor = RefreshTokenReuseException.class)
     public TokenResponse refreshToken(RefreshTokenRequest request) {
-
         RefreshTokenEntity refreshTokenEntity =
-                refreshTokenService.validateRefreshToken(request.getRefreshToken());
+                refreshTokenService.validateRefreshToken(
+                        request.getRefreshToken()
+                );
 
         UserEntity user = refreshTokenEntity.getUser();
 
+        String loginIdentifier = refreshTokenEntity.getLoginIdentifier();
+        IdentifierType identifierType =
+                refreshTokenEntity.getLoginIdentifierType();
+
         refreshTokenService.revoke(request.getRefreshToken());
 
-        String newRefreshToken = refreshTokenService.createRefreshToken(user);
+        String newRefreshToken = refreshTokenService.createRefreshToken(
+                user,
+                loginIdentifier,
+                identifierType
+        );
 
-        String newAccessToken = jwtUtil.generateAccessToken(user);
+        String newAccessToken = jwtUtil.generateAccessToken(
+                user,
+                loginIdentifier,
+                identifierType
+        );
 
         return TokenResponse.builder()
                 .accessToken(newAccessToken)
@@ -108,18 +140,36 @@ public class LoginServiceImpl implements LoginService {
         refreshTokenService.revoke(refreshToken);
     }
 
-
-    /// /////////////////////private
-
-    private UserIdentifierEntity getIdentifier(IdentifierType type, String rawValue) {
+    private UserIdentifierEntity getIdentifier(
+            IdentifierType type,
+            String rawValue
+    ) {
         UserIdentifierEntity identifier = findIdentifier(type, rawValue);
+
         validateUserForLogin(identifier, identifier.getUser());
+
         return identifier;
     }
 
-    private TokenResponse createTokenResponse(UserEntity user) {
-        String accessToken = jwtUtil.generateAccessToken(user);
-        String refreshToken = refreshTokenService.createRefreshToken(user);
+    private TokenResponse createTokenResponse(
+            UserIdentifierEntity identifier
+    ) {
+        UserEntity user = identifier.getUser();
+
+        String loginIdentifier = identifier.getValue();
+        IdentifierType identifierType = identifier.getType();
+
+        String accessToken = jwtUtil.generateAccessToken(
+                user,
+                loginIdentifier,
+                identifierType
+        );
+
+        String refreshToken = refreshTokenService.createRefreshToken(
+                user,
+                loginIdentifier,
+                identifierType
+        );
 
         return TokenResponse.builder()
                 .accessToken(accessToken)
@@ -128,16 +178,21 @@ public class LoginServiceImpl implements LoginService {
                 .build();
     }
 
-    private UserIdentifierEntity findIdentifier(IdentifierType type, String rawValue) {
-
+    private UserIdentifierEntity findIdentifier(
+            IdentifierType type,
+            String rawValue
+    ) {
         String value = CommonUtil.normalizeIdentifier(rawValue, type);
+
         return userIdentifierRepository
                 .findByTypeAndValueAndEnabledTrue(type, value)
-                .orElseThrow(InvalidPasswordException::new
-                );
+                .orElseThrow(InvalidPasswordException::new);
     }
 
-    private void validateUserForLogin(UserIdentifierEntity identifier, UserEntity user) {
+    private void validateUserForLogin(
+            UserIdentifierEntity identifier,
+            UserEntity user
+    ) {
         boolean otpEnabled = registrationProperties.isOtpEnabled();
 
         if (otpEnabled && !Boolean.TRUE.equals(identifier.getVerified())) {
@@ -154,11 +209,13 @@ public class LoginServiceImpl implements LoginService {
     }
 
     private void validateOtpChannelEnabled(IdentifierType type) {
-        if (type == IdentifierType.EMAIL && !otpChannelProperties.getEmail().isEnabled()) {
+        if (type == IdentifierType.EMAIL &&
+                !otpChannelProperties.getEmail().isEnabled()) {
             throw new OtpEmailChannelDisabledException();
         }
 
-        if (type == IdentifierType.PHONE && !otpChannelProperties.getPhone().isEnabled()) {
+        if (type == IdentifierType.PHONE &&
+                !otpChannelProperties.getPhone().isEnabled()) {
             throw new OtpPhoneChannelDisabledException();
         }
     }

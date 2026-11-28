@@ -2,7 +2,7 @@
 package com.haraji.security.util;
 
 import com.haraji.common.exception.InvalidFormatException;
-import com.haraji.security.constant.IdentifierType;
+import com.haraji.user.constant.IdentifierType;
 
 import java.util.Locale;
 import java.util.regex.Pattern;

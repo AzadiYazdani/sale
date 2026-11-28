@@ -10,7 +10,7 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder(setterPrefix = "set", toBuilder = true, builderMethodName = "newInstance")
+@Builder(setterPrefix = "set", toBuilder = true)
 public class ActivityTypeEntity {
 
     @Id

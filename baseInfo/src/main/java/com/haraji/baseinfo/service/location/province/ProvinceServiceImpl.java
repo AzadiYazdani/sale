@@ -4,6 +4,8 @@ import com.haraji.baseinfo.api.location.ProvinceResponse;
 import com.haraji.baseinfo.database.entity.location.ProvinceEntity;
 import com.haraji.baseinfo.database.repository.location.ProvinceRepository;
 import com.haraji.baseinfo.mapper.location.ProvinceMapper;
+import com.haraji.common.constant.EntityType;
+import com.haraji.common.exception.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -38,7 +40,7 @@ public class ProvinceServiceImpl implements ProvinceService {
     @Override
     public ProvinceResponse getById(Long provinceId) {
         ProvinceEntity province = provinceRepository.findById(provinceId)
-                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("استان موردنظر یافت نشد."));
+                .orElseThrow(() -> new EntityNotFoundException(EntityType.PROVINCE, provinceId));
         return provinceMapper.toResponse(province);
     }
 }

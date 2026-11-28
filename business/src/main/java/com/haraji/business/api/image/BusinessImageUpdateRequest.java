@@ -1,0 +1,32 @@
+
+package com.haraji.business.api.image;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
+
+@Schema(
+        name = "BusinessImageUpdateRequest",
+        description = "اطلاعات قابل ویرایش تصویر کسب‌وکار یا شعبه"
+)
+public record BusinessImageUpdateRequest(
+
+        @Schema(
+                description = "متن جایگزین تصویر",
+                example = "نمای داخلی فروشگاه",
+                maxLength = 300,
+                nullable = true
+        )
+        @Size(max = 300, message = "متن جایگزین حداکثر ۳۰۰ کاراکتر است")
+        String altText,
+
+        @Schema(
+                description = "ترتیب نمایش تصویر",
+                example = "1",
+                minimum = "0"
+        )
+        @Min(value = 0, message = "ترتیب نمایش نمی‌تواند منفی باشد")
+        Integer displayOrder
+
+) {
+}

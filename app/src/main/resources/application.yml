@@ -29,6 +29,11 @@ spring:
     password: S@Idaza1
     driver-class-name: com.mysql.cj.jdbc.Driver
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 
 security:
   type: DB
@@ -64,6 +69,11 @@ jwt:
   token-string:
     header: Authorization
     prefix: Bearer
+
+app:
+  file-storage:
+    business-images-dir: uploads/business-images
+    business-images-max-size: 5242880
 
 # Swagger: API documentation
 swagger:

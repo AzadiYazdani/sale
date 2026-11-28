@@ -16,7 +16,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
                 "com.haraji.app",
                 "com.haraji.security",
                 "com.haraji.baseinfo",
-                "com.haraji.business"
+                "com.haraji.business",
+                "com.haraji.user"
         }
 )
 @EnableScheduling
@@ -24,14 +25,17 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         basePackages = {
                 "com.haraji.baseinfo.database.repository",
                 "com.haraji.business.database.repository",
-                "com.haraji.security.database.repository"
+                "com.haraji.security.database.repository",
+                "com.haraji.user.database.repository"
         }
 )
 @EntityScan(
         basePackages = {
                 "com.haraji.baseinfo.database.entity",
                 "com.haraji.business.database.entity",
-                "com.haraji.security.database.entity"
+                "com.haraji.security.database.entity",
+                "com.haraji.user.database.entity"
+
         }
 )
 @ConfigurationPropertiesScan(
@@ -39,7 +43,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
                 "com.haraji.app",
                 "com.haraji.baseinfo",
                 "com.haraji.business",
-                "com.haraji.security"
+                "com.haraji.security",
+                "com.haraji.user"
         }
 )
 @Slf4j

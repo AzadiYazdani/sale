@@ -17,11 +17,16 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.beans.TypeMismatchException;
 
 import java.time.LocalDateTime;
 
@@ -136,6 +141,74 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+            HandlerMethodValidationException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        return buildValidationResponse(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "violation.invalid.input",
+                headers,
+                request
+        );
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMissingServletRequestParameter(
+            MissingServletRequestParameterException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        return buildValidationResponse(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "violation.invalid.input",
+                headers,
+                request
+        );
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(
+            TypeMismatchException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        return buildValidationResponse(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.INVALID_FORMAT,
+                "invalid.request.format",
+                headers,
+                request
+        );
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleNoHandlerFoundException(
+            NoHandlerFoundException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        return buildNotFoundResponse(headers, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleNoResourceFoundException(
+            NoResourceFoundException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        return buildNotFoundResponse(headers, request);
+    }
+
+    @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex,
             Object body,
@@ -145,17 +218,34 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 
         HttpStatus status = HttpStatus.valueOf(statusCode.value());
 
+        if (status == HttpStatus.NOT_FOUND) {
+            return buildNotFoundResponse(headers, request);
+        }
+
         String messageKey;
         ErrorCode errorCode;
 
         if (ex instanceof BindException ||
-                ex instanceof MethodArgumentNotValidException) {
+                ex instanceof MethodArgumentNotValidException ||
+                ex instanceof HandlerMethodValidationException) {
 
             status = HttpStatus.BAD_REQUEST;
             messageKey = "violation.invalid.input";
             errorCode = ErrorCode.BAD_REQUEST;
 
         } else if (ex instanceof HttpMessageNotReadableException) {
+
+            status = HttpStatus.BAD_REQUEST;
+            messageKey = "invalid.request.format";
+            errorCode = ErrorCode.INVALID_FORMAT;
+
+        } else if (ex instanceof MissingServletRequestParameterException) {
+
+            status = HttpStatus.BAD_REQUEST;
+            messageKey = "violation.invalid.input";
+            errorCode = ErrorCode.BAD_REQUEST;
+
+        } else if (ex instanceof TypeMismatchException) {
 
             status = HttpStatus.BAD_REQUEST;
             messageKey = "invalid.request.format";
@@ -204,6 +294,37 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(status)
                 .headers(headers)
                 .body(response.getBody());
+    }
+
+    private ResponseEntity<Object> buildNotFoundResponse(
+            HttpHeaders headers,
+            WebRequest request) {
+
+        HttpServletRequest servletRequest =
+                ((ServletWebRequest) request).getRequest();
+
+        ErrorResponse response = ErrorResponse.builder()
+                .status(HttpStatus.NOT_FOUND.value())
+                .errorCode("NOT_FOUND")
+                .message(messageSource.getMessage(
+                        "resource.not.found",
+                        null,
+                        "Requested resource was not found",
+                        AppLocale.ENGLISH
+                ))
+                .localizedMessage(messageSource.getMessage(
+                        "resource.not.found",
+                        null,
+                        "مسیر یا منبع درخواستی پیدا نشد",
+                        AppLocale.PERSIAN
+                ))
+                .path(servletRequest.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .headers(headers)
+                .body(response);
     }
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(

@@ -14,6 +14,12 @@ public enum EntityType implements LocalizedValue {
     ACTIVITY_TYPE("Activity Type", "نوع کسب‌وکار"),
     BUSINESS_UNION("Business Union", "اتحادیه صنفی"),
     BUSINESS_CATEGORY("Business category", "رشته شغلی"),
+    BUSINESS("Business", "کسب و کار"),
+    BUSINESS_BRANCH("Business ", "شعهب"),
+    BUSINESS_LICENSE("Business license", " پروانه کسب و کار"),
+    BUSINESS_IMAGE("Business image", "تصویر کسب و کار"),
+    BUSINESS_MEMBER("Business member", "اعضای کسب و کار"),
+    SOCIAL_LINK("Social link", "شبکه اجتماعی"),
     SALE("Sale", "حراجی");
 
     private final String englishValue;

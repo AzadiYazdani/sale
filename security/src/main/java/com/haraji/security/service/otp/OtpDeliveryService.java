@@ -3,9 +3,9 @@ package com.haraji.security.service.otp;
 
 import com.haraji.common.exception.InvalidFormatException;
 import com.haraji.security.config.OtpChannelProperties;
-import com.haraji.security.constant.IdentifierType;
+import com.haraji.user.constant.IdentifierType;
 import com.haraji.security.constant.OtpPurpose;
-import com.haraji.security.database.entity.UserIdentifierEntity;
+import com.haraji.user.database.entity.UserIdentifierEntity;
 import com.haraji.security.exception.otp.OtpEmailChannelDisabledException;
 import com.haraji.security.exception.otp.OtpPhoneChannelDisabledException;
 import com.haraji.security.exception.otp.SmsServiceNotConfiguredException;

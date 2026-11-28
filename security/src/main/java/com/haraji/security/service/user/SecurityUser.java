@@ -1,8 +1,9 @@
+
 package com.haraji.security.service.user;
 
-import com.haraji.security.database.entity.UserEntity;
+import com.haraji.user.constant.IdentifierType;
+import com.haraji.user.database.entity.UserEntity;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,18 +12,30 @@ import java.util.Collection;
 import java.util.List;
 
 @Getter
-@RequiredArgsConstructor
 public class SecurityUser implements UserDetails {
 
     private final UserEntity user;
+    private final String username;
+    private final IdentifierType identifierType;
+
+    public SecurityUser(
+            UserEntity user,
+            String username,
+            IdentifierType identifierType
+    ) {
+        this.user = user;
+        this.username = username;
+        this.identifierType = identifierType;
+    }
+
+    public Long getId() {
+        return user.getId();
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-
         return List.of(
-                new SimpleGrantedAuthority(
-                        "ROLE_" + user.getRole().name()
-                )
+                new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
         );
     }
 
@@ -31,13 +44,9 @@ public class SecurityUser implements UserDetails {
         return user.getPasswordHash();
     }
 
-    /**
-     * Spring هنوز این متد را Username می‌نامد،
-     * اما ما UserId را برمی‌گردانیم.
-     */
     @Override
     public String getUsername() {
-        return user.getId().toString();
+        return username;
     }
 
     @Override

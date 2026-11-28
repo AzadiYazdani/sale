@@ -2,8 +2,9 @@
 package com.haraji.security.service.token;
 
 import com.haraji.security.config.JwtProperties;
+import com.haraji.user.constant.IdentifierType;
 import com.haraji.security.database.entity.RefreshTokenEntity;
-import com.haraji.security.database.entity.UserEntity;
+import com.haraji.user.database.entity.UserEntity;
 import com.haraji.security.database.repository.RefreshTokenRepository;
 import com.haraji.security.exception.authentication.token.RefreshTokenReuseException;
 import lombok.RequiredArgsConstructor;
@@ -24,15 +25,23 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     private final JwtProperties jwtProperties;
 
     @Override
-    public String createRefreshToken(UserEntity user) {
+    public String createRefreshToken(
+            UserEntity user,
+            String loginIdentifier,
+            IdentifierType identifierType
+    ) {
         String token = UUID.randomUUID().toString();
 
         RefreshTokenEntity entity = new RefreshTokenEntity();
         entity.setUser(user);
         entity.setToken(token);
-        entity.setExpireAt(LocalDateTime.now().plusDays(jwtProperties.getRefreshExpirationDays()));
+        entity.setExpireAt(
+                LocalDateTime.now().plusDays(jwtProperties.getRefreshExpirationDays())
+        );
         entity.setRevoked(false);
         entity.setDeviceId(UNKNOWN_DEVICE);
+        entity.setLoginIdentifier(loginIdentifier);
+        entity.setLoginIdentifierType(identifierType);
 
         refreshTokenRepository.save(entity);
 
@@ -46,13 +55,18 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
             throw new IllegalArgumentException("Refresh Token الزامی است.");
         }
 
-        RefreshTokenEntity refreshToken = refreshTokenRepository.findByTokenForUpdate(token)
-                .orElseThrow(() -> new IllegalArgumentException("Refresh Token معتبر نیست."));
+        RefreshTokenEntity refreshToken =
+                refreshTokenRepository.findByTokenForUpdate(token)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Refresh Token معتبر نیست.")
+                        );
 
         UserEntity user = refreshToken.getUser();
 
         if (user == null) {
-            throw new IllegalStateException("کاربر مرتبط با Refresh Token معتبر نیست.");
+            throw new IllegalStateException(
+                    "کاربر مرتبط با Refresh Token معتبر نیست."
+            );
         }
 
         if (Boolean.TRUE.equals(refreshToken.getRevoked())) {
@@ -62,7 +76,9 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
         if (refreshToken.getExpireAt() == null ||
                 !refreshToken.getExpireAt().isAfter(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Refresh Token منقضی شده است.");
+            throw new IllegalArgumentException(
+                    "Refresh Token منقضی شده است."
+            );
         }
 
         if (!Boolean.TRUE.equals(user.getEnabled())) {
@@ -71,6 +87,14 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
         if (Boolean.TRUE.equals(user.getLocked())) {
             throw new IllegalStateException("حساب کاربری قفل شده است.");
+        }
+
+        if (refreshToken.getLoginIdentifier() == null ||
+                refreshToken.getLoginIdentifier().isBlank() ||
+                refreshToken.getLoginIdentifierType() == null) {
+            throw new IllegalStateException(
+                    "اطلاعات شناسه ورود در Refresh Token موجود نیست."
+            );
         }
 
         return refreshToken;
@@ -82,11 +106,12 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
             return;
         }
 
-        refreshTokenRepository.findByTokenForUpdate(token).ifPresent(refreshToken -> {
-            if (!Boolean.TRUE.equals(refreshToken.getRevoked())) {
-                refreshToken.setRevoked(true);
-            }
-        });
+        refreshTokenRepository.findByTokenForUpdate(token)
+                .ifPresent(refreshToken -> {
+                    if (!Boolean.TRUE.equals(refreshToken.getRevoked())) {
+                        refreshToken.setRevoked(true);
+                    }
+                });
     }
 
     @Override
